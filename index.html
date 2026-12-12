@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVE TALE 第1章「勇者の旅立ち」</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; background: #0d1020; color: #f0e9d8; min-height: 100vh; }
+  button { font-family: inherit; cursor: pointer; }
+  .screen { display: none; max-width: 960px; margin: 0 auto; padding: 16px; }
+  .screen.active { display: block; }
+  /* title */
+  #screen-title { text-align: center; padding-top: 24px; }
+  #screen-title img.keyvisual { width: 100%; max-width: 860px; border: 2px solid #c9a84c; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,.6); }
+  #screen-title h1 { font-size: 1.3rem; margin: 18px 0 6px; color: #e8c96a; letter-spacing: .15em; }
+  #screen-title p.sub { color: #b8b2a0; margin-bottom: 20px; }
+  .big-btn { background: linear-gradient(180deg, #2a3f7d, #1a2a55); color: #ffe9a8; border: 1px solid #c9a84c; border-radius: 8px; padding: 14px 42px; font-size: 1.1rem; letter-spacing: .2em; }
+  .big-btn:hover { background: linear-gradient(180deg, #38539f, #22366a); }
+  /* dialogue */
+  .stage { position: relative; background: linear-gradient(180deg, #1b2340, #12172c); border: 1px solid #4a5578; border-radius: 10px; min-height: 340px; overflow: hidden; }
+  .stage .bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .55; }
+  .portraits { position: relative; display: flex; justify-content: space-around; align-items: flex-end; height: 340px; padding: 0 10px; }
+  .portrait { width: 200px; height: 300px; border-radius: 10px 10px 0 0; background-size: cover; background-repeat: no-repeat; opacity: .45; filter: grayscale(35%); transition: all .25s; border: 1px solid transparent; border-bottom: none; }
+  .portrait.speaking { opacity: 1; filter: none; transform: translateY(-6px); border-color: #c9a84c; }
+  .portrait.npc { display: flex; align-items: center; justify-content: center; background: #2c3554; color: #e8c96a; font-size: 3rem; }
+  .dialogue-box { position: relative; margin-top: 10px; background: rgba(10,13,26,.92); border: 1px solid #c9a84c; border-radius: 8px; padding: 16px 18px; min-height: 118px; }
+  #screen-dialogue.novel .portrait:not(.speaking) { display: none; }
+  #screen-dialogue.novel .portraits { justify-content: flex-start; padding-left: 4%; }
+  #screen-dialogue.novel .portrait.speaking { width: min(46%, 320px); height: 330px; }
+  #screen-dialogue.novel .dialogue-box { margin-top: 16px; }
+  #screen-dialogue.novel .dialogue-box .who { position: absolute; top: -15px; left: 16px; background: #2b3f66; border: 1px solid #c9a84c; border-radius: 6px; padding: 3px 16px; margin: 0; }
+  .dialogue-box .who { color: #e8c96a; font-weight: bold; margin-bottom: 8px; letter-spacing: .1em; }
+  .dialogue-box .text { line-height: 1.8; font-size: 1.02rem; white-space: pre-wrap; }
+  .next-hint { text-align: right; color: #8f97b5; font-size: .85rem; margin-top: 8px; }
+  /* map */
+  h2.screen-head { color: #e8c96a; letter-spacing: .12em; margin: 10px 0 4px; font-size: 1.25rem; }
+  p.screen-note { color: #b8b2a0; margin-bottom: 14px; line-height: 1.7; }
+  .map-stage { position: relative; height: 400px; background-image: url("assets/key-visual.webp"); background-size: cover; background-position: center 18%; border: 1px solid #4a5578; border-radius: 10px; overflow: hidden; }
+  .map-stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,28,.18), rgba(10,14,28,.45)); }
+  .map-stage svg.route { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node { position: absolute; transform: translate(-50%, -50%); z-index: 3; background: rgba(24,30,52,.92); border: 2px solid #5a6a94; color: #f0e9d8; border-radius: 10px; padding: 9px 12px; min-width: 118px; text-align: center; font-size: .92rem; }
+  .node .node-name { font-weight: bold; color: #ffe9a8; display: block; margin-bottom: 4px; }
+  .node .node-desc { font-size: .8rem; color: #aab3cc; line-height: 1.5; }
+  .node.locked { opacity: .38; cursor: not-allowed; }
+  @media (max-width: 640px) {
+    .map-stage { height: 300px; }
+    .node { min-width: 0; padding: 5px 8px; font-size: .72rem; border-radius: 8px; }
+    .node .node-name { margin-bottom: 0; font-size: .74rem; }
+    .node .node-desc { display: none; }
+    .stage { min-height: 230px; }
+    .stage .bg { opacity: .45; }
+    .portraits { height: 230px; padding: 0 4px; }
+    .portrait { width: 23%; height: 205px; }
+    .portrait:not(.speaking) { display: none; }
+    .portrait.speaking { width: 62%; margin: 0 auto; }
+    #screen-dialogue.novel .portrait.speaking { height: 200px; width: 62%; }
+    .portraits { justify-content: center; }
+    .portrait.npc { font-size: 1.8rem; }
+    .travel-banner { white-space: normal; width: 92%; text-align: center; font-size: .82rem; padding: 7px 10px; bottom: 8px; }
+    .enemy { width: 45%; min-width: 0; padding: 8px; }
+    .enemy .emoji-face { font-size: 1.7rem; margin-bottom: 2px; }
+    .enemy.fig { width: 45%; }
+    .enemies { gap: 8px; margin: 10px 0; }
+    .party-card { flex: 1 1 44%; padding: 7px 9px; }
+    .party-card .pname { margin-bottom: 3px; font-size: .88rem; }
+    .bar { height: 6px; margin: 2px 0 4px; }
+    .bar-label { font-size: .7rem; }
+    .status-bar { gap: 6px; margin: 8px 0; }
+    .battle-log { height: 84px; font-size: .82rem; padding: 8px 10px; line-height: 1.55; }
+    .enemy .emoji-face { font-size: 1.4rem; }
+    .enemy.fig img.eimg { height: 118px; }
+    #battle-party { gap: 4px; }
+    #battle-party .party-card { flex: 1 1 100%; padding: 5px 9px; }
+    .status-bar { grid-template-columns: 1fr; }
+  }
+  .node.done { border-color: #7da05c; }
+  .node.target { border-color: #ffd75e; box-shadow: 0 0 14px rgba(255,215,94,.75); animation: targetPulse 1.2s ease-in-out infinite; }
+  .node .node-target { display: block; color: #ffd75e; font-size: .78rem; font-weight: bold; margin-top: 3px; }
+  @keyframes targetPulse { 0%,100% { box-shadow: 0 0 6px rgba(255,215,94,.45); } 50% { box-shadow: 0 0 18px rgba(255,215,94,.95); } }
+  .node:not(.locked):hover { border-color: #c9a84c; background: #2c3a63; }
+  .arrow { color: #8f97b5; font-size: 1.3rem; }
+  #party-marker { position: absolute; z-index: 4; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a8, #c9a84c); color: #402d00; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: bold; box-shadow: 0 0 0 3px rgba(20,16,0,.55), 0 4px 14px rgba(0,0,0,.6); transition: left 1.3s ease-in-out, top 1.3s ease-in-out; pointer-events: none; }
+  .travel-banner { position: absolute; z-index: 5; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(10,13,26,.9); border: 1px solid #c9a84c; color: #ffe9a8; border-radius: 8px; padding: 9px 20px; font-size: .98rem; letter-spacing: .06em; display: none; white-space: nowrap; }
+  .status-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .party-card { flex: 1 1 200px; background: #1a2138; border: 1px solid #4a5578; border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .party-card .pbars { flex: 1; }
+  .party-card .pbars .bar { margin: 3px 0; }
+  .party-card .pnums { font-size: .74rem; color: #c9cfdf; margin-top: 2px; white-space: nowrap; }
+  .party-card.chanting { opacity: .55; border-color: #7db3f0; box-shadow: inset 0 0 18px rgba(125,179,240,.35); }
+  .party-card .chant-label { color: #7db3f0; font-weight: bold; border: 1px solid #7db3f0; border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+  .party-card .pface { width: 46px; height: 46px; flex: none; border-radius: 8px; border: 1px solid #4a5578; background-size: 300%; background-position: 50% 3%; }
+  .party-card.active { border-color: #ffd76a; box-shadow: 0 0 0 1px #ffd76a; }
+  .party-card.down { opacity: .45; }
+  .party-card .pname { font-weight: bold; color: #ffe9a8; margin-bottom: 6px; }
+  .party-card .prole { font-size: .78rem; color: #aab3cc; font-weight: normal; margin-left: 6px; }
+  .bar { height: 9px; background: #0a0d1a; border-radius: 5px; overflow: hidden; margin: 3px 0 7px; }
+  .bar.hp > div { height: 100%; background: linear-gradient(90deg, #5da75d, #8fd07a); }
+  .bar.mp > div { height: 100%; background: linear-gradient(90deg, #4a7dc9, #7db3f0); }
+  .bar-label { font-size: .78rem; color: #c9cfdf; }
+  .wallet { color: #e8c96a; margin: 8px 0 2px; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .sub-btn { background: #232c4a; color: #f0e9d8; border: 1px solid #5a6a94; border-radius: 8px; padding: 10px 18px; }
+  .sub-btn:hover { border-color: #c9a84c; }
+  /* battle */
+  .battle-stage { background-image: url("assets/dialogue-bg.webp"); background-size: cover; background-position: center; border: 1px solid #4a5578; border-radius: 10px; padding: 14px 10px 12px; margin: 12px 0 4px; }
+  .enemies { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-end; margin: 0; }
+  .enemy .gauge { height: 8px; background: rgba(0,0,0,.6); border: 1px solid rgba(0,0,0,.8); border-radius: 4px; overflow: hidden; margin-bottom: 7px; }
+  .enemy .gauge > div { height: 100%; background: linear-gradient(90deg, #e0563a, #f0a13a); }
+  .enemy.fig { background: transparent; border-color: transparent; padding: 4px; }
+  .enemy.fig.selected { border-color: transparent; box-shadow: none; }
+  .enemy.fig img.eimg { width: 100%; height: 215px; object-fit: cover; object-position: top; border-radius: 8px; box-shadow: 0 10px 26px rgba(0,0,0,.6); display: block; margin-bottom: 6px; }
+  .enemy.fig.selected img.eimg { box-shadow: 0 0 0 2px #ffd76a, 0 10px 26px rgba(0,0,0,.6); }
+  .enemy:not(.fig) { background: rgba(30,20,30,.78); }
+  .enemy { width: 200px; background: #331f26; border: 2px solid #7a4453; border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; }
+  .enemy.selected { border-color: #ffd76a; box-shadow: 0 0 14px rgba(255,215,106,.45); }
+  .enemy.dead { opacity: .3; cursor: default; }
+  .enemy .emoji-face { font-size: 2.6rem; display: block; margin-bottom: 6px; }
+  .enemy .ename { font-weight: bold; color: #ffb3c0; }
+  .enemy .bar.hp > div { background: linear-gradient(90deg, #c94a5e, #f07d8f); }
+  .commands { background: #141a2e; border: 1px solid #4a5578; border-radius: 8px; padding: 14px; margin-top: 12px; }
+  .commands .turn-who { color: #ffe9a8; font-weight: bold; margin-bottom: 10px; }
+  .cmd-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cmd-btn { background: #232c4a; color: #f0e9d8; border: 1px solid #5a6a94; border-radius: 8px; padding: 10px 14px; font-size: .95rem; }
+  .cmd-btn:hover:not(:disabled) { border-color: #c9a84c; background: #2c3a63; }
+  .cmd-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .cmd-btn .mp-cost { color: #7db3f0; font-size: .8rem; margin-left: 6px; }
+  .cmd-btn.special { background: linear-gradient(180deg,#6a5518,#4a3a10); border: 2px solid #ffd75e; color: #ffe9a8; font-weight: bold; box-shadow: 0 0 12px rgba(255,215,94,.6); }
+  .battle-log { background: rgba(10,13,26,.92); border: 1px solid #4a5578; border-radius: 8px; padding: 12px 16px; height: 150px; overflow-y: auto; line-height: 1.7; font-size: .94rem; margin-top: 12px; }
+  .battle-log .dmg { color: #ffb3c0; }
+  .battle-log .heal { color: #8fd07a; }
+  .battle-log .sys { color: #e8c96a; }
+  /* video */
+  #screen-video { text-align: center; }
+  #screen-video video { max-width: 100%; max-height: 78vh; border-radius: 12px; border: 2px solid #5a6a94; background: #000; }
+  /* ending */
+  #screen-ending { text-align: center; padding-top: 40px; }
+  #screen-ending h2 { color: #e8c96a; letter-spacing: .15em; margin-bottom: 16px; }
+  #screen-ending p { line-height: 2; color: #d8d2c0; margin-bottom: 14px; }
+  .ver { color: #68738f; font-size: .8rem; margin-top: 26px; }
+</style>
+</head>
+<body>
+
+<div id="screen-title" class="screen active">
+  <img class="keyvisual" src="assets/key-visual.webp" alt="BRAVE TALE キービジュアル">
+  <h1>BRAVE TALE</h1>
+  <p class="sub">縦切り版 ― 第1章「勇者の旅立ち」／第2章「アンブラの塔」／第3章「ポルトーネの森」／第4章「最果ての地」／第5章「魔城」</p>
+  <button class="big-btn" id="btn-start">はじめから</button>
+  <button class="big-btn" id="btn-start-ch2">第2章から始める</button>
+  <button class="big-btn" id="btn-start-ch3">第3章から始める</button>
+  <button class="big-btn" id="btn-start-ch4">第4章から始める</button>
+  <button class="big-btn" id="btn-start-ch5">第5章から始める</button>
+  <p class="ver">BRAVE TALE vertical slice v0.12</p>
+</div>
+
+<div id="screen-dialogue" class="screen">
+  <div class="stage">
+    <div class="bg" id="dialogue-bg"></div>
+    <div class="portraits" id="portraits"></div>
+  </div>
+  <div class="dialogue-box" id="dialogue-box">
+    <div class="who" id="dlg-who"></div>
+    <div class="text" id="dlg-text"></div>
+    <div class="next-hint">クリック / タップで進む ▼</div>
+  </div>
+  <div style="text-align:right; margin-top:6px;"><button id="dlg-style" class="ghost-btn">表示：ノベル型（押すと全員型）</button></div>
+</div>
+
+<div id="screen-map" class="screen">
+  <h2 class="screen-head">ワールドマップ</h2>
+  <p class="screen-note" id="map-note"></p>
+  <div class="map-stage" id="map-stage">
+    <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="22,58 40,66 56,58 70,66 85,50" fill="none" stroke="#ffe9a8" stroke-width="0.7" stroke-dasharray="2.4 1.8" opacity="0.75"/></svg>
+    <div id="map-route"></div>
+    <div id="party-marker">★</div>
+    <div class="travel-banner" id="travel-banner"></div>
+  </div>
+  <div class="wallet" id="wallet"></div>
+  <div class="status-bar" id="map-party"></div>
+</div>
+
+<div id="screen-battle" class="screen">
+  <h2 class="screen-head" id="battle-title">戦闘</h2>
+  <div class="battle-stage"><div class="enemies" id="enemies"></div></div>
+  <div class="commands" id="commands"></div>
+  <div class="status-bar" id="battle-party"></div>
+  <div class="battle-log" id="battle-log"></div>
+</div>
+
+<div id="screen-video" class="screen">
+  <video id="event-video" playsinline></video>
+  <div class="row-btns" style="justify-content:center; margin-top:12px;">
+    <button class="big-btn" id="btn-video-skip">スキップ ▶</button>
+  </div>
+</div>
+
+<div id="screen-ending" class="screen">
+  <h2 id="ending-title">第1章「勇者の旅立ち」 ― 完</h2>
+  <p id="ending-text">街道は開けた。ミューチェの人々の笑顔が戻る。<br>
+  だが、魔物の頭領が最期に放った邪気は、以前よりも濃かったという。</p>
+  <p id="ending-next">勇者パーティーの旅は、まだ始まったばかりだ。<br>― 第2章へ つづく ―</p>
+  <div class="row-btns" style="justify-content:center">
+    <button class="big-btn" id="btn-chapter2">第2章へ進む</button>
+    <button class="big-btn" id="btn-chapter3" style="display:none">第3章へ進む</button>
+    <button class="big-btn" id="btn-chapter4" style="display:none">第4章へ進む</button>
+    <button class="big-btn" id="btn-chapter5" style="display:none">第5章へ進む</button>
+    <button class="big-btn" id="btn-again">タイトルへ戻る</button>
+  </div>
+  <p class="ver">BRAVE TALE vertical slice v0.12</p>
+</div>
+
+<script>
+"use strict";
+/* ===== データ ===== */
+const PORTRAITS = {
+  "ローラン":   { img: "assets/laurent.webp", pos: "50% 8%" },
+  "クレメンテ": { img: "assets/clemente.webp", pos: "50% 12%", fpos: "50% 15%" },
+  "ヴァルフレード": { img: "assets/valfredo.webp", pos: "50% 6%" },
+  "グラード":   { img: "assets/grad.webp", pos: "50% 6%" },
+  "ディザイア": { img: "assets/desire.webp", pos: "50% 6%" },
+  "グリーディー": { img: "assets/greedy.webp", pos: "50% 8%" }
+};
+const NPC_PORTRAITS = {
+  "王様": { img: "assets/king.webp", pos: "50% 5%" },
+  "ジョゼフ（宿屋兼酒場のオヤジ）": { img: "assets/joseph.webp", pos: "50% 5%" },
+  "マルク（道具屋の息子）": { img: "assets/marc.webp", pos: "50% 5%" },
+  "馬車の御者": { img: "assets/coachman.webp", pos: "50% 5%" },
+  "宿屋の主人": { img: "assets/innkeeper-ambra.webp", pos: "50% 5%" },
+  "ポルトーネの宿屋の女将": { img: "assets/okami.webp", pos: "50% 5%" },
+  "道具屋の主人": { img: "assets/shop-portone.webp", pos: "50% 5%" },
+  "街の人": { img: "assets/townsman.webp", pos: "50% 5%" },
+  "魔物の頭領": { img: "assets/boss-leader.webp", pos: "50% 5%" },
+  "エルドレッド": { img: "assets/eldred.webp", pos: "50% 5%" },
+  "デスグラシア": { img: "assets/deathgracia.webp", pos: "50% 5%" }
+};
+function freshParty() {
+  return [
+    { name: "ローラン", role: "勇者", hp: 62, maxhp: 62, mp: 14, maxmp: 14, atk: 14, def: 6, defending: false,
+      skills: [ { name: "渾身斬り", mp: 3, power: 1.8, kind: "attack" }, { name: "光の剣", mp: 5, power: 2.3, kind: "attack" } ] },
+    { name: "ヴァルフレード", role: "槍戦士", hp: 58, maxhp: 58, mp: 10, maxmp: 10, atk: 16, def: 5, defending: false,
+      skills: [ { name: "槍薙ぎ", mp: 3, power: 1.1, kind: "all" }, { name: "突撃槍", mp: 4, power: 2.4, kind: "attack" } ] },
+    { name: "グラード", role: "弓使い", hp: 48, maxhp: 48, mp: 12, maxmp: 12, atk: 13, def: 4, defending: false,
+      skills: [ { name: "炎の矢", mp: 3, power: 1.9, kind: "attack" }, { name: "魔力封じの矢", mp: 4, power: 1.4, kind: "seal" } ] },
+    { name: "クレメンテ", role: "賢者", hp: 42, maxhp: 42, mp: 22, maxmp: 22, atk: 9, def: 3, defending: false,
+      skills: [ { name: "火炎", mp: 3, power: 2.0, kind: "attack" }, { name: "治療魔法", mp: 4, power: 26, kind: "heal" } ] }
+  ];
+}
+const NODES = [
+  { id: "antoine", name: "王都アントワーヌ", desc: "物語の始まりの地" },
+  { id: "road", name: "街道", desc: "ミューチェへの道" },
+  { id: "myuche", name: "ミューチェ", desc: "冒険の起点の街" },
+  { id: "forest", name: "街道の森", desc: "魔物が出るという森" },
+  { id: "boss", name: "森の奥", desc: "頭領の巣" }
+];
+const NODE_POS = { antoine: [22, 58], road: [40, 66], myuche: [56, 58], forest: [70, 66], boss: [85, 50] };
+const TRAVEL_TEXT = {
+  road: "アントワーヌを発ち、街道を徒歩で進む……（1日目）",
+  myuche: "街道の先に見える街へ…… ミューチェに到着。",
+  forest: "ミューチェを出て、街道の森へ……（徒歩 半日）",
+  boss: "森の奥へ、分け入っていく……",
+  antoine: "アントワーヌへ戻る……"
+};
+const CH2_NODES = [
+  { id: "ch2start", name: "ミューチェ", desc: "第2章の出発" },
+  { id: "cave", name: "洞窟", desc: "アンデットが潜む" },
+  { id: "ambra", name: "アンブラ", desc: "星空の丘と酒蔵の街" },
+  { id: "tower", name: "塔", desc: "ディザイアの塔" },
+  { id: "desire", name: "塔の最上階", desc: "塔の主が待つ" }
+];
+const CH2_POS = { ch2start: [16, 62], cave: [36, 52], ambra: [54, 62], tower: [72, 48], desire: [87, 34] };
+const CH2_TRAVEL = {
+  cave: "ミューチェを発ち、洞窟へ…… アンデットに気を付けよう。",
+  ambra: "洞窟を抜けて、アンブラの街へ……",
+  tower: "アンブラを出て、塔へ……",
+  desire: "塔の階段を、一段ずつ上っていく……",
+  ch2start: "ミューチェへ……"
+};
+const CH2_NOTES = {
+  10: "第2章。まずはミューチェで、見送りを受けて出発しよう。",
+  11: "洞窟を抜けてアンブラへ。洞窟にはアンデットが潜んでいる。",
+  12: "アンブラに着いた。宿で休み、塔の噂を聞こう。",
+  13: "塔へ向かおう。塔の主ディザイアが待っているという。",
+  14: "塔の最上階へ。――ディザイアとの決戦だ。",
+  15: "第2章は終わった。お疲れさま。"
+};
+const CH3_NODES = [
+  { id: "portone", name: "ポルトーネ", desc: "森に近い街" },
+  { id: "pforest", name: "ポルトーネの森", desc: "蔓の絡まる深い森" },
+  { id: "pheart", name: "森の中心", desc: "森の主グリーディーの住処" }
+];
+const CH3_POS = { portone: [24, 60], pforest: [52, 54], pheart: [80, 44] };
+const CH3_TRAVEL = {
+  pforest: "ポルトーネを出て、森へ…… 蔓が絡まり、奥へ行くほど暗い。",
+  pheart: "森の中心へ…… 大きな気配が近づいてくる。",
+  portone: "ポルトーネへ……"
+};
+const CH3_NOTES = {
+  20: "第3章。ポルトーネに着いた。まずは街で様子を聞こう。",
+  21: "ポルトーネの森へ。森の主グリーディーがいるという。",
+  22: "森の中心へ。グリーディーと、決着をつけよう。",
+  23: "第3章は終わった。お疲れさま。"
+};
+const CH4_NODES = [
+  { id: "ch4start", name: "ポルトーネ", desc: "第4章の出発" },
+  { id: "eckhart", name: "エックハルト", desc: "大賢者の家" },
+  { id: "snow", name: "雪山", desc: "試練・その一" },
+  { id: "volcano", name: "火山", desc: "試練・その二" }
+];
+const CH4_POS = { ch4start: [16, 64], eckhart: [44, 50], snow: [68, 34], volcano: [86, 58] };
+const CH4_TRAVEL = {
+  eckhart: "馬車で3日、そこからは徒歩で…… 雪の気配が濃くなっていく。最果ての地エックハルトへ。",
+  snow: "吹雪の雪山へ分け入る…… 寒さが身に染みる。",
+  volcano: "燃えさかる火山へ…… 熱波が肌を焼く。",
+  ch4start: "ポルトーネへ……"
+};
+const CH4_NOTES = {
+  30: "第4章。ポルトーネを発ち、最果ての地エックハルトへ向かおう。",
+  31: "エックハルトに着いた。大賢者エルドレッドの家を訪ねよう。",
+  32: "試練その一、雪山へ。吹雪の中の魔物を退けよう。",
+  33: "試練その二、火山へ。鉱石を3つ採りながら戦おう。",
+  34: "試練を終えた。エックハルトのエルドレッドの元へ戻って、結界破りの術を受け継ごう。",
+  35: "第4章は終わった。お疲れさま。"
+};
+const CH5_NODES = [
+  { id: "ch5start", name: "エックハルト", desc: "第5章の出発" },
+  { id: "demon", name: "魔城", desc: "デスグラシアの城" },
+  { id: "throne", name: "玉座の間", desc: "魔王が待つ" }
+];
+const CH5_POS = { ch5start: [16, 64], demon: [48, 50], throne: [82, 40] };
+const CH5_TRAVEL = {
+  demon: "最果ての地を発ち、魔城へ…… 邪気が濃くなっていく。",
+  throne: "魔城の奥へ…… 玉座の間が近づいてくる。",
+  ch5start: "エックハルトへ……"
+};
+const CH5_NOTES = {
+  40: "第5章。エックハルトを発ち、魔城へ向かおう。",
+  41: "魔城に着いた。結界を破って、玉座の間へ進もう。",
+  42: "玉座の間へ。魔王デスグラシアとの決戦だ。",
+  43: "魔王は倒れた。世界に平和が戻った。"
+};
+const NEXT_TARGETS = {
+  1: { 0: "antoine", 1: "road", 2: "myuche", 3: "forest", 4: "boss" },
+  2: { 10: "ch2start", 11: "cave", 12: "ambra", 13: "tower", 14: "desire" },
+  3: { 20: "portone", 21: "pforest", 22: "pheart" },
+  4: { 30: "ch4start", 31: "eckhart", 32: "snow", 33: "volcano", 34: "eckhart" },
+  5: { 40: "ch5start", 41: "demon", 42: "throne" }
+};
+function currentNodes() { return G.chapter === 5 ? CH5_NODES : (G.chapter === 4 ? CH4_NODES : (G.chapter === 3 ? CH3_NODES : (G.chapter === 2 ? CH2_NODES : NODES))); }
+function currentPos() { return G.chapter === 5 ? CH5_POS : (G.chapter === 4 ? CH4_POS : (G.chapter === 3 ? CH3_POS : (G.chapter === 2 ? CH2_POS : NODE_POS))); }
+function currentTravel() { return G.chapter === 5 ? CH5_TRAVEL : (G.chapter === 4 ? CH4_TRAVEL : (G.chapter === 3 ? CH3_TRAVEL : (G.chapter === 2 ? CH2_TRAVEL : TRAVEL_TEXT))); }
+let G = null;
+function freshGame() {
+  return { party: freshParty(), gold: 120, potions: 3, stage: 0, done: {}, battle: null, location: "antoine", traveling: false, chapter: 1, grew: false };
+}
+/* stage: 0=謁見前 1=街道へ 2=ミューチェ 3=森へ 4=ボスへ 5=クリア */
+
+/* ===== 画面遷移 ===== */
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+function partyHTML(active) {
+  return G.party.map((m, i) =>
+    '<div class="party-card' + (i === active ? " active" : "") + (m.hp <= 0 ? " down" : "") + (G.battle && G.battle.exclude === i ? " chanting" : "") + '"><div class="pface" style="background-image:url(' + PORTRAITS[m.name].img + ');background-position:' + (PORTRAITS[m.name].fpos || "50% 3%") + '"></div><div class="pname">' + m.name + '<span class="prole">' + m.role + '</span>' +
+    '<div class="pnums">HP ' + Math.max(0, m.hp) + ' / ' + m.maxhp + ' ・ MP ' + m.mp + ' / ' + m.maxmp + (G.battle && G.battle.exclude === i ? ' <span class="chant-label">詠唱中</span>' : '') + '</div></div>' +
+    '<div class="pbars"><div class="bar hp"><div style="width:' + Math.max(0, m.hp / m.maxhp * 100) + '%"></div></div>' +
+    '<div class="bar mp"><div style="width:' + (m.mp / m.maxmp * 100) + '%"></div></div></div></div>'
+  ).join("");
+}
+
+/* ===== 会話 ===== */
+let dlgQueue = [], dlgDone = null;
+let novelMode = true;
+let videoDone = null;
+function playVideo(src, onDone) {
+  videoDone = onDone;
+  const v = document.getElementById("event-video");
+  v.src = src;
+  show("screen-video");
+  const p = v.play();
+  if (p) p.catch(() => { /* 自動再生不可ならタップ待ち */ });
+}
+function endVideo() {
+  const v = document.getElementById("event-video");
+  v.pause(); v.removeAttribute("src"); v.load();
+  const cb = videoDone; videoDone = null;
+  if (cb) cb();
+}
+document.getElementById("event-video").addEventListener("ended", endVideo);
+document.getElementById("event-video").addEventListener("click", () => {
+  const v = document.getElementById("event-video");
+  if (v.paused) v.play();
+});
+document.getElementById("btn-video-skip").addEventListener("click", endVideo);
+function playDialogue(lines, bg, onDone) {
+  dlgQueue = lines.slice(); dlgDone = onDone;
+  document.getElementById("dialogue-bg").style.backgroundImage = 'url("' + (bg && (bg.indexOf("/bg-") > 0 || bg.indexOf("data:") === 0) ? bg : "assets/dialogue-bg.webp") + '")';
+  document.getElementById("screen-dialogue").classList.toggle("novel", novelMode);
+  document.getElementById("dlg-style").textContent = novelMode ? "表示：ノベル型（押すと全員型）" : "表示：全員型（押すとノベル型）";
+  show("screen-dialogue");
+  nextLine();
+}
+let curLine = null;
+function nextLine() {
+  const line = dlgQueue.shift();
+  if (!line) { const cb = dlgDone; dlgDone = null; if (cb) cb(); return; }
+  curLine = line;
+  renderLine(line);
+}
+function renderLine(line) {
+  const box = document.getElementById("portraits");
+  const present = [];
+  dlgQueue.concat([line]).forEach(l => { if (l.who && PORTRAITS[l.who] && !present.includes(l.who)) present.push(l.who); });
+  const all = Object.keys(PORTRAITS).filter(n => present.includes(n) || n === line.who);
+  box.innerHTML = all.map(n => {
+    const p = PORTRAITS[n];
+    return '<div class="portrait' + (n === line.who ? " speaking" : "") + '" style="background-image:url(' + p.img + ');background-position:' + p.pos + '"></div>';
+  }).join("") + (line.npc ? (NPC_PORTRAITS[line.npcName]
+    ? '<div class="portrait speaking" style="background-image:url(' + NPC_PORTRAITS[line.npcName].img + ');background-position:' + NPC_PORTRAITS[line.npcName].pos + '"></div>'
+    : '<div class="portrait npc speaking">' + line.npc + '</div>') : "");
+  document.getElementById("dlg-who").textContent = line.who || line.npcName || "";
+  document.getElementById("dlg-text").textContent = line.text;
+}
+document.getElementById("dialogue-box").addEventListener("click", nextLine);
+document.getElementById("dlg-style").addEventListener("click", () => {
+  novelMode = !novelMode;
+  document.getElementById("screen-dialogue").classList.toggle("novel", novelMode);
+  document.getElementById("dlg-style").textContent = novelMode ? "表示：ノベル型（押すと全員型）" : "表示：全員型（押すとノベル型）";
+  if (curLine) renderLine(curLine);
+});
+
+/* ===== マップ ===== */
+const MAP_NOTES = {
+  0: "まずは王都アントワーヌで、王様から使命を受けよう。",
+  1: "使命を受けた。街道を通って、冒険の起点ミューチェへ向かおう。",
+  2: "ミューチェに着いた。宿屋で休み、道具屋で支度を整えよう。",
+  3: "街道の森で魔物が増えているという。調査に向かおう。",
+  4: "森の奥に、魔物の頭領がいる。――決戦だ。",
+  5: "第1章は終わった。お疲れさま。"
+};
+function nodeUnlocked(idx) {
+  if (G.chapter === 5) {
+    if (idx === 0) return true;
+    if (idx === 1) return G.stage >= 41;
+    if (idx === 2) return G.stage >= 42;
+    return false;
+  }
+  if (G.chapter === 4) {
+    if (idx === 0) return true;
+    if (idx === 1) return G.stage >= 31;
+    if (idx === 2) return G.stage >= 32;
+    if (idx === 3) return G.stage >= 33;
+    return false;
+  }
+  if (G.chapter === 3) {
+    if (idx === 0) return true;
+    if (idx === 1) return G.stage >= 21;
+    if (idx === 2) return G.stage >= 22;
+    return false;
+  }
+  if (G.chapter === 2) {
+    if (idx === 0) return true;
+    if (idx === 1) return G.stage >= 11;
+    if (idx === 2) return G.stage >= 12;
+    if (idx === 3) return G.stage >= 13;
+    if (idx === 4) return G.stage >= 14;
+    return false;
+  }
+  if (idx === 0) return true;
+  if (idx === 1) return G.stage >= 1;
+  if (idx === 2) return G.stage >= 2;
+  if (idx === 3) return G.stage >= 3;
+  if (idx === 4) return G.stage >= 4;
+  return false;
+}
+function renderMap() {
+  document.getElementById("map-note").textContent = G.chapter === 5 ? CH5_NOTES[G.stage] : (G.chapter === 4 ? CH4_NOTES[G.stage] : (G.chapter === 3 ? CH3_NOTES[G.stage] : (G.chapter === 2 ? CH2_NOTES[G.stage] : MAP_NOTES[G.stage])));
+  const route = document.querySelector("svg.route polyline");
+  if (route) {
+    const pts = currentNodes().map(n => { const p = currentPos()[n.id]; return p[0] + "," + p[1]; }).join(" ");
+    route.setAttribute("points", pts);
+  }
+  const targetId = (NEXT_TARGETS[G.chapter] || {})[G.stage];
+  document.getElementById("map-route").innerHTML = currentNodes().map((n, i) => {
+    const pos = currentPos()[n.id];
+    const isTarget = n.id === targetId;
+    return '<button class="node' + (nodeUnlocked(i) ? "" : " locked") + (G.done[n.id] ? " done" : "") + (isTarget ? " target" : "") + '" data-node="' + n.id + '" style="left:' + pos[0] + '%;top:' + pos[1] + '%" ' + (nodeUnlocked(i) ? "" : "disabled") + '>' +
+    '<span class="node-name">' + n.name + '</span><span class="node-desc">' + n.desc + '</span>' + (isTarget ? '<span class="node-target">▶ 目的地</span>' : '') + '</button>';
+  }).join("");
+  const marker = document.getElementById("party-marker");
+  const lp = currentPos()[G.location] || currentPos().antoine || [16, 62];
+  marker.style.left = lp[0] + "%"; marker.style.top = (lp[1] - 9) + "%";
+  document.getElementById("travel-banner").style.display = "none";
+  document.getElementById("wallet").textContent = "所持金: " + G.gold + " G ／ 薬草: " + G.potions + " 個";
+  document.getElementById("map-party").innerHTML = partyHTML();
+  document.querySelectorAll("[data-node]").forEach(b => b.addEventListener("click", () => onNodeClick(b.dataset.node)));
+  show("screen-map");
+}
+function onNodeClick(id) {
+  if (!G || G.traveling) return;
+  if (id === G.location) { visitNode(id); return; }
+  G.traveling = true;
+  const banner = document.getElementById("travel-banner");
+  banner.textContent = currentTravel()[id] || "移動中……";
+  banner.style.display = "block";
+  document.getElementById("map-note").textContent = currentTravel()[id] || "移動中……";
+  const marker = document.getElementById("party-marker");
+  const pos = currentPos()[id];
+  requestAnimationFrame(() => { marker.style.left = pos[0] + "%"; marker.style.top = (pos[1] - 9) + "%"; });
+  setTimeout(() => { G.location = id; G.traveling = false; visitNode(id); }, 1400);
+}
+function visitNode(id) {
+  if (G.chapter === 5) { visitChapter5(id); return; }
+  if (G.chapter === 4) { visitChapter4(id); return; }
+  if (G.chapter === 3) { visitChapter3(id); return; }
+  if (G.chapter === 2) { visitChapter2(id); return; }
+  if (id === "antoine") {
+    if (G.done.antoine) { renderMap(); return; }
+    playDialogue([
+      { npc: "王", npcName: "王様", text: "よく集まってくれた、勇者ローランよ。魔王デスグラシアの邪気は日増しに強まっておる。" },
+      { npc: "王", npcName: "王様", text: "そなたたち勇者パーティーに命じる。魔王を討ち、この世界に平和を取り戻すのだ。" },
+      { who: "ローラン", text: "お任せください。必ずや、魔王を倒して帰ってきます。" },
+      { who: "ヴァルフレード", text: "……ふん、道中の魔物は俺の槍で十分だ。王都で待っていろ。" },
+      { who: "グラード", text: "相変わらずの言い草だねえ。ま、背中はオレの矢が守ってあげるよ。" },
+      { who: "クレメンテ", text: "皆さん、まずは冒険の起点であるミューチェへ向かいましょう。支度はあちらで整えられます。" },
+      { who: "ローラン", text: "よし、全員、出発だ！" }
+    ], null, () => { G.done.antoine = true; G.stage = 1; renderMap(); });
+  }
+  if (id === "road") {
+    if (G.done.road) { renderMap(); return; }
+    startBattle("街道の戦い", [
+      { name: "スライム", face: "🟢", hp: 24, atk: 6, def: 1, gold: 18 },
+      { name: "野犬の魔物", face: "🐺", hp: 30, atk: 8, def: 2, gold: 22 }
+    ], () => {
+      playDialogue([
+        { who: "グラード", text: "街道にまで魔物が出るようになったんだね……。" },
+        { who: "クレメンテ", text: "魔王の邪気の影響でしょう。急ぎましょう、ミューチェはもうすぐです。" }
+      ], null, () => { G.done.road = true; G.stage = 2; renderMap(); });
+    });
+  }
+  if (id === "myuche") {
+    playDialogue([
+      { npc: "宿", npcName: "ジョゼフ（宿屋兼酒場のオヤジ）", text: "おお、着いたか。冒険の起点は昔からうちだ。ま、ゆっくり休んでいきな。" },
+      { npc: "店", npcName: "マルク（道具屋の息子）", text: "よぉ、勇者様たち。薬草ならうちで売ってるぜ。森へ行くなら、多めに持ってけよ。" },
+      { npc: "店", npcName: "マルク（道具屋の息子）", text: "薬草2つ、包んどいた。30Gでいいぜ。……お前らなら頭領相手でも平気か、羨ましいくらい強いんだからな。" },
+      { npc: "宿", npcName: "ジョゼフ（宿屋兼酒場のオヤジ）", text: "……実はな、頼みがあるんだ。街道の森に魔物が増えてよ、頭領までいるって話だ。街のみんなが困ってるんだよ。" },
+      { who: "ローラン", text: "分かりました。その頭領、俺達が退治します。" },
+      { who: "ヴァルフレード", text: "休む間もないな。……まあ、退屈するよりはマシか。" }
+    ], null, () => {
+      G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+      if (G.gold >= 30) { G.gold -= 30; G.potions += 2; }
+      G.done.myuche = true; G.stage = Math.max(G.stage, 3); renderMap();
+    });
+  }
+  if (id === "forest") {
+    if (G.done.forest) { renderMap(); return; }
+    startBattle("街道の森の戦い", [
+      { name: "毒キノコの魔物", face: "🍄", hp: 34, atk: 9, def: 2, gold: 26 },
+      { name: "アンデット", face: "💀", hp: 38, atk: 10, def: 3, gold: 30 },
+      { name: "野犬の魔物", face: "🐺", hp: 30, atk: 8, def: 2, gold: 22 }
+    ], () => {
+      playDialogue([
+        { who: "クレメンテ", text: "アンデットまで……。頭領は、死者を操る力を持っているのかもしれません。" },
+        { who: "グラード", text: "炎の矢が効いたね。この調子なら頭領もいけるよ。" },
+        { who: "ローラン", text: "油断するなよ。森の奥で、決着をつける。" }
+      ], null, () => { G.done.forest = true; G.stage = 4; renderMap(); });
+    });
+  }
+  if (id === "boss") {
+    playDialogue([
+      { npc: "頭", npcName: "魔物の頭領", text: "グオオオ……！ ニンゲン、ココハ トオサナイ……！" },
+      { who: "ヴァルフレード", text: "でかいな。だが、引く理由にはならん。" },
+      { who: "ローラン", text: "みんな、行くぞ！ 街道を開けるんだ！" }
+    ], null, () => {
+      startBattle("最初のボス ― 魔物の頭領", [
+        { name: "魔物の頭領オーガ", face: "👹", img: "assets/boss-leader.webp", hp: 260, atk: 16, def: 4, gold: 150, boss: true, statusImmune: true },
+        { name: "アンデット", face: "💀", hp: 44, atk: 9, def: 3, gold: 25 }
+      ], () => { G.done.boss = true; G.stage = 5; showEnding(1); });
+    });
+  }
+}
+
+/* 第2章の地点 */
+function visitChapter2(id) {
+  if (id === "ch2start") {
+    if (G.done.ch2start) { renderMap(); return; }
+    playDialogue([
+      { npc: "宿", npcName: "ジョゼフ（宿屋兼酒場のオヤジ）", text: "もう出発か。……気にすんな、街の事は俺達に任せとけ。アンタ達はアンタ達の仕事をしな。" },
+      { npc: "店", npcName: "マルク（道具屋の息子）", text: "洞窟にはアンデットが出るって話だぜ。炎と光が効くらしい。……ま、気をつけてな。" },
+      { who: "ローラン", text: "ありがとう、2人とも。次はアンブラへ向かう。塔の噂も、そこで確かめよう。" },
+      { who: "クレメンテ", text: "皆さん、旅の途中で新しい技も使えるようになりました。無理のない範囲で試していきましょう。" }
+    ], null, () => { G.done.ch2start = true; G.stage = 11; renderMap(); });
+  }
+  if (id === "cave") {
+    if (G.done.cave) { renderMap(); return; }
+    startBattle("洞窟の戦い", [
+      { name: "アンデット", face: "💀", hp: 52, atk: 12, def: 3, gold: 34 },
+      { name: "アンデット", face: "💀", hp: 52, atk: 12, def: 3, gold: 34 },
+      { name: "コウモリの魔物", face: "🦇", hp: 36, atk: 11, def: 2, gold: 24 }
+    ], () => {
+      playDialogue([
+        { who: "グラード", text: "洞窟を抜けた先がアンブラだね。ここからは馬車に乗り換えられるんだ。" },
+        { who: "ヴァルフレード", text: "アンデットが多い。魔王の力が、ここまで届いているという事か。" }
+      ], null, () => { G.done.cave = true; G.stage = 12; renderMap(); });
+    });
+  }
+  if (id === "ambra") {
+    playDialogue([
+      { npc: "御", npcName: "馬車の御者", text: "アンブラへようこそ。馬車の乗り換えならここだ。……塔へ行くのかい？ やめといた方がいい、あそこはサキュバスが主でね。" },
+      { npc: "御", npcName: "馬車の御者", text: "近づいた旅人は、みんな身動きが取れなくなって放り出される。命までは取られねぇのが、かえって不気味でよ。" },
+      { npc: "主", npcName: "宿屋の主人", text: "ついでに言っとくと、アンブラの名物は酒蔵と星空の丘だ。街を出て少し歩いた丘でな、草の上に寝転がって見る、青い2つの月と星は格別だよ。" },
+      { who: "グラード", text: "お、いいねえ。塔の決戦の前に、少しだけ星を見ていく余裕も欲しいな。" },
+      { who: "ローラン", text: "……そうだな。守る世界の美しさを知るのも、勇者の仕事だと思う。" },
+      { who: "クレメンテ", text: "拘束の魔法……。命を取らないというのは、少し意外ですね。" },
+      { who: "ローラン", text: "何にせよ、放ってはおけない。宿で休んで、塔へ向かおう。" }
+    ], null, () => {
+      G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+      if (G.gold >= 30) { G.gold -= 30; G.potions += 2; }
+      G.done.ambra = true; G.stage = Math.max(G.stage, 13); renderMap();
+    });
+  }
+  if (id === "tower") {
+    if (G.done.tower) { renderMap(); return; }
+    startBattle("塔の戦い", [
+      { name: "塔の魔像", face: "🗿", hp: 70, atk: 13, def: 6, gold: 40 },
+      { name: "アンデット", face: "💀", hp: 52, atk: 12, def: 3, gold: 34 }
+    ], () => {
+      playDialogue([
+        { who: "ヴァルフレード", text: "……っ！？ なんだ、この光の鎖は……！" },
+        { who: "ディザイア", text: "あらあら、いい男がかかったわね。ふふ、私の塔へようこそ、勇者様たち。" },
+        { who: "クレメンテ", text: "拘束魔法ですね……。でも、浅い。すぐに解けます。――ディザイア、姿を見せなさい！" },
+        { who: "ディザイア", text: "あら、坊やに解かれちゃった。つまらないわね。……いいわ、最上階で待ってる。来られるものなら、来てみなさい。" }
+      ], null, () => { G.done.tower = true; G.stage = 14; renderMap(); });
+    });
+  }
+  if (id === "desire") {
+    playVideo("assets/video-desire.mp4", () => {
+    playDialogue([
+      { who: "ディザイア", text: "あら、よく来たわね。私はディザイア。サキュバスよ、男を魅了するのがお仕事なの。魔王様の邪魔をする子は、お仕置きしなきゃね。" },
+      { who: "ローラン", text: "旅人を襲うのをやめるなら、戦う理由はない。引いてくれ！" },
+      { who: "ディザイア", text: "ふふ、優しいのね、勇者様。でも、そうはいかないの。――さあ、身動きできなくなった時、あんた達はどうするか見せてちょうだい。" }
+    ], null, () => {
+      startBattle("第2章ボス ― ディザイア", [
+        { name: "ディザイア", face: "🔮", img: "assets/desire.webp", hp: 340, atk: 17, def: 4, gold: 300, boss: true, statusImmune: true, bindChance: 0.35 },
+        { name: "塔の使い魔", face: "🦇", hp: 50, atk: 11, def: 2, gold: 30 }
+      ], () => {
+        playDialogue([
+          { who: "ディザイア", text: "……まいったわ。あんた達、本気で魔王様を倒すつもりなのね。ふふ、気が変わったわよ。教えてあげる。" },
+          { who: "ディザイア", text: "魔城には強い結界が張ってある。あれを破るには、賢者の力が要る。……坊や、あんたの師匠なら、もっと詳しいはずよ。" },
+          { who: "クレメンテ", text: "師匠……エルドレッド様ですね。" },
+          { who: "ディザイア", text: "そういうこと。次はポルトーネへ行きなさい。魔城へ近づく道は、そちらから開けるわ。" },
+          { who: "ヴァルフレード", text: "……何故、俺達にそこまで教える。" },
+          { who: "ディザイア", text: "気まぐれよ。――それに、退屈な世界より、騒がしい世界の方が好きなの。" }
+        ], null, () => { G.done.desire = true; G.stage = 15; showEnding(2); });
+      });
+    });
+    });
+  }
+}
+
+/* 第3章の地点 */
+function visitChapter3(id) {
+  if (id === "portone") {
+    playDialogue([
+      { npc: "宿", npcName: "ポルトーネの宿屋の女将", text: "あら、勇者様たちかい。うちに泊まっていきな。……森へ行くのかい？ 主のグリーディーは、乱暴者じゃないよ。酒好きの、陽気なオーガだよ。" },
+      { npc: "人", npcName: "街の人", text: "森の主は魔力が強くて、森中が蔓だらけなんだ。近づいた旅人をつかまえては、酒盛りが始まるって噂でね……" },
+      { who: "グラード", text: "懐かしいね、この街。街外れの森じゃ、ヴァルフレードと決闘した事もあったっけ。" },
+      { who: "ヴァルフレード", text: "……余計な事を思い出させるな。" },
+      { npc: "店", npcName: "道具屋の主人", text: "森へ行くなら、痺れ毒の矢を持っていきな。オーガは一撃が重いが、動きは俊敏じゃない。足を止めながら戦うんだよ。（40G）" },
+      { who: "グラード", text: "お、いいね。グリーディー対策に買っておこう。" },
+      { who: "ローラン", text: "まずは森へ行って、主と話してみよう。話が通じないなら、その時だ。" }
+    ], null, () => {
+      G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+      if (!G.done.portone && G.gold >= 30) { G.gold -= 30; G.potions += 2; }
+      if (!G.done.portone && G.gold >= 40) { G.gold -= 40; const gr = G.party[2]; if (!gr.skills.some(sk => sk.kind === "paralyze")) gr.skills.push({ name: "痺れ毒の矢", mp: 4, power: 1.0, kind: "paralyze" }); }
+      G.done.portone = true; G.stage = Math.max(G.stage, 21); renderMap();
+    });
+  }
+  if (id === "pforest") {
+    if (G.done.pforest) { renderMap(); return; }
+    startBattle("ポルトーネの森の戦い", [
+      { name: "森の番犬", face: "🐺", hp: 84, atk: 15, def: 3, gold: 30 },
+      { name: "トレント", face: "🌳", hp: 118, atk: 16, def: 6, gold: 36 }
+    ], () => {
+      playDialogue([
+        { who: "クレメンテ", text: "この森、魔力が濃いです。主の力が、森全体に満ちているんですね。" },
+        { who: "グラード", text: "蔓の向こうに、大きな気配……。中心は近いよ。" }
+      ], null, () => { G.done.pforest = true; G.stage = 22; renderMap(); });
+    });
+  }
+  if (id === "pheart") {
+    playVideo("assets/video-greedy.mp4", () => {
+    playDialogue([
+      { who: "ローラン", text: "木のない、開けた場所だ……。中央に大きなオーガが、あぐらをかいている。" },
+      { who: "グリーディー", text: "よぉ、人間。よく来たなあ。ワシはグリーディー、この森の主だ。まあまあ、せっかく来たんだ。ワシと酒でも呑まんか？" },
+      { who: "ローラン", text: "酒……？ あいにく、俺達は最果ての地へ急いでいてね。森を通してほしいんだ。" },
+      { who: "グリーディー", text: "ほう、通すだけなら簡単だがな。――せっかくワシに出番が回ってきたんだ。森の主として、まずは力試しをさせてくれんか？ ワシも、戦ってみたかったんだ。" },
+      { who: "ヴァルフレード", text: "……妙に友好的なボスだな。だが、やる気はあるらしい。" },
+      { who: "グリーディー", text: "はっはっは、そう構えるな。手加減はせんが、命までは取らん。行くぞ、人間！" },
+      { who: "クレメンテ", text: "皆さん、オーガの弱点は雷の魔法です。ただ、魔法ばかり連発すると耐性がついて効かなくなるそうです。打撃と織り交ぜて戦いましょう！" }
+    ], "assets/greedy.webp", () => {
+      startBattle("森の主 ― グリーディー", [
+        { name: "グリーディー", face: "👹", img: "assets/greedy.webp", hp: 850, atk: 19, def: 5, gold: 200, boss: true, regenForest: true, reconcileAt: 0.25, ogre: true },
+        { name: "トレント", face: "🌳", hp: 118, atk: 16, def: 6, gold: 36 }
+      ], () => { G.done.pheart = true; G.stage = 23; showEnding(3); }, () => {
+        playDialogue([
+          { who: "グリーディー", text: "はっはっは、痛い痛い！ もう十分だ、止めよう！ いやあ、いい戦いだった。ワシは満足だぞ。" },
+          { who: "クレメンテ", text: "ぼ、僕達も、もう戦う理由がありません……。" },
+          { who: "グリーディー", text: "お前達、気に入った！ 友達になろう。いっそ森に住まんか？ ……冗談だ、はっはっは。その代わり、帰りにまた寄って、酒に付き合えよ。" },
+          { who: "ローラン", text: "ああ、約束するよ。道を開けてくれて、ありがとう。" },
+          { who: "グリーディー", text: "おう。これが森の加護だ。持っていけ。達者でな、勇者達。" }
+        ], "assets/greedy.webp", () => {
+          G.forestBlessing = true;
+          G.party.forEach(m => { m.maxhp += 20; m.hp = m.maxhp; m.mp = m.maxmp; });
+          G.done.pheart = true; G.stage = 23; showEnding(3);
+        });
+      });
+    });
+    });
+  }
+}
+function startChapter3() {
+  if (!G.grew3) {
+    G.grew3 = true;
+    G.party.forEach(m => { m.maxhp += 16; m.maxmp += 3; m.atk += 3; m.def += 1; m.bound = 0; });
+    const cl = G.party[3];
+    if (!cl.skills.some(sk => sk.kind === "thunder")) cl.skills.push({ name: "雷霆", mp: 7, power: 2.4, kind: "thunder" });
+  }
+  G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+  G.chapter = 3; G.stage = 20; G.location = "portone";
+  renderMap();
+}
+
+/* 第4章の地点 */
+function visitChapter4(id) {
+  if (id === "ch4start") {
+    if (G.done.ch4start) { renderMap(); return; }
+    playDialogue([
+      { npc: "宿", npcName: "ポルトーネの宿屋の女将", text: "最果ての地まで行くのかい。馬車で3日、そこからは徒歩だよ。防寒具は忘れるんじゃないよ。" },
+      { who: "グラード", text: "グリーディーにも挨拶してきたしね。……雪山と火山か。エルドレッド様の試練、噂には聞いてるよ。" },
+      { who: "クレメンテ", text: "師匠は、食えない方です。何を言い出すか分かりませんが……結界を破る鍵は、必ずあるはずです。" },
+      { who: "ローラン", text: "よし、出発だ。エックハルトへ！" }
+    ], null, () => { G.done.ch4start = true; G.stage = 31; renderMap(); });
+  }
+  if (id === "eckhart") {
+    if (G.stage >= 34 && !G.done.eckhart2) {
+      playVideo("assets/video-clemente.mp4", () => {
+      playDialogue([
+        { npc: "賢", npcName: "エルドレッド", text: "ほほう、雪山も火山も越えてきたか。鉱石も揃っておる。……愉快愉快、弟子の目利きも悪くない。" },
+        { who: "クレメンテ", text: "師匠、約束です。魔城の結界を破る方法を教えてください。" },
+        { npc: "賢", npcName: "エルドレッド", text: "結界破りの術は、勇者の剣に施すものじゃ。その鉱石は触媒になる。――クレメンテ、術の要を伝授しよう。よく聞け。" },
+        { who: "クレメンテ", text: "……はい、師匠！" },
+        { who: "ヴァルフレード", text: "……あんた、最初から教える気だったんだろう。" },
+        { npc: "賢", npcName: "エルドレッド", text: "はっはっは、試練は道中の魔物を減らすためでもあったんじゃよ。おかげで儂の隠居生活も平和になる。――さあ行け、勇者達。魔城が待っておる。" },
+        { who: "ローラン", text: "ありがとう、エルドレッド様。必ず魔王を倒してきます！" }
+      ], "assets/bg-eckhart.webp", () => { G.done.eckhart2 = true; G.stage = 35; showEnding(4); });
+      });
+      return;
+    }
+    if (G.done.eckhart) { renderMap(); return; }
+    playDialogue([
+      { who: "グラード", text: "廃墟みたいな家だねえ……。本当に大賢者様が住んでるの？" },
+      { npc: "賢", npcName: "エルドレッド", text: "ほほう、客じゃな。……クレメンテ、大きくなったのう。勇者一行のお守りは大変じゃろう。" },
+      { who: "クレメンテ", text: "お、お久しぶりです、師匠。今日はお願いがあって来ました。魔城の結界を破る方法を、教えてください。" },
+      { npc: "賢", npcName: "エルドレッド", text: "結界破りか。あれは一子相伝の術でな、そう簡単には渡せん。……ふむ、試練を受けてもらおうか。" },
+      { who: "ヴァルフレード", text: "……来たな、食わせ者の試練が。" },
+      { npc: "賢", npcName: "エルドレッド", text: "はっはっは、警戒するでない。試練は2つ。雪山の魔物を退けること。火山で鉱石を3つ採ってくること。4人で力を合わせれば、できん事ではあるまい。" },
+      { who: "ローラン", text: "分かりました。必ず成し遂げて、戻ってきます。" },
+      { npc: "賢", npcName: "エルドレッド", text: "うむ。吹雪と熱波には気をつけよ。長引くほど、身が削られるからのう。" }
+    ], "assets/bg-eckhart.webp", () => {
+      G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+      G.done.eckhart = true; G.stage = Math.max(G.stage, 32); renderMap();
+    });
+  }
+  if (id === "snow") {
+    if (G.done.snow) { renderMap(); return; }
+    playDialogue([
+      { who: "グラード", text: "うわ、吹雪がすごい……。視界がほとんどないよ。" },
+      { who: "クレメンテ", text: "皆さん、吹雪は2ターンごとに強まります。身を守りながら戦いましょう！" }
+    ], "assets/bg-snow.webp", () => {
+      startBattle("試練その一 ― 雪山の魔物", [
+        { name: "吹雪の魔物", face: "🌨", hp: 130, atk: 20, def: 4, gold: 50 },
+        { name: "吹雪の魔物", face: "🌨", hp: 130, atk: 20, def: 4, gold: 50 },
+        { name: "氷の魔像", face: "🧊", hp: 190, atk: 22, def: 7, gold: 70 }
+      ], () => {
+        playDialogue([
+          { who: "ローラン", text: "退けた……。凍傷になる前に、下山しよう。" },
+          { who: "ヴァルフレード", text: "次は火山か。極端な試練だな、まったく。" }
+        ], "assets/bg-snow.webp", () => { G.done.snow = true; G.stage = 33; renderMap(); });
+      }, null, { bg: "assets/bg-snow.webp", env: { name: "吹雪", every: 2, rate: 0.05 } });
+    });
+  }
+  if (id === "volcano") {
+    if (G.done.volcano) { renderMap(); return; }
+    playDialogue([
+      { who: "グラード", text: "あっつ……！ 岩の壁に、光る鉱石が見える。あれを3つだね。" },
+      { who: "クレメンテ", text: "熱波も2ターンごとに来ます。掘る人と戦う人を分けて、効率よくいきましょう！" }
+    ], "assets/bg-volcano.webp", () => {
+      startBattle("試練その二 ― 火山の鉱石", [
+        { name: "熔岩の魔物", face: "🌋", hp: 125, atk: 19, def: 4, gold: 55 },
+        { name: "熔岩の魔物", face: "🌋", hp: 125, atk: 19, def: 4, gold: 55 },
+        { name: "火の精", face: "🔥", hp: 100, atk: 21, def: 3, gold: 60 }
+      ], () => {
+        playDialogue([
+          { who: "ローラン", text: "鉱石、3つ揃った。エルドレッド様の元へ戻ろう。" },
+          { who: "クレメンテ", text: "はい。……師匠、今度こそ教えてもらいます。" }
+        ], "assets/bg-volcano.webp", () => { G.done.volcano = true; G.stage = 34; renderMap(); });
+      }, null, { bg: "assets/bg-volcano.webp", env: { name: "熱波", every: 2, rate: 0.05 }, ore: { need: 3, got: 0 } });
+    });
+  }
+}
+function startChapter4() {
+  if (!G.grew4) {
+    G.grew4 = true;
+    if (!G.forestBlessing) { G.forestBlessing = true; G.party.forEach(m => { m.maxhp += 20; }); }
+    const gr = G.party[2];
+    if (!gr.skills.some(sk => sk.kind === "paralyze")) gr.skills.push({ name: "痺れ毒の矢", mp: 4, power: 1.0, kind: "paralyze" });
+    const grow4 = [
+      { skill: { name: "聖光斬", mp: 7, power: 3.0, kind: "attack" } },
+      { skill: { name: "竜巻槍", mp: 7, power: 1.7, kind: "all" } },
+      { skill: { name: "連射", mp: 6, power: 1.2, kind: "multi" } },
+      { skill: { name: "大治療", mp: 7, power: 45, kind: "heal" } }
+    ];
+    G.party.forEach((m, i) => { m.maxhp += 18; m.maxmp += 4; m.atk += 3; m.def += 1; m.skills.push(grow4[i].skill); });
+  }
+  G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+  G.chapter = 4; G.stage = 30; G.location = "ch4start";
+  renderMap();
+}
+
+/* 第5章の地点 */
+function visitChapter5(id) {
+  if (id === "ch5start") {
+    if (G.done.ch5start) { renderMap(); return; }
+    playDialogue([
+      { npc: "賢", npcName: "エルドレッド", text: "ほほう、いよいよ魔城じゃな。結界破りの術、クレメンテなら使いこなせるじゃろう。" },
+      { who: "クレメンテ", text: "はい、師匠。鉱石も持ってきました。必ず、結界を破ってみせます。" },
+      { who: "ヴァルフレード", text: "魔王の首、取ってくる。……帰ったら、また試練は勘弁してくれよ。" },
+      { npc: "賢", npcName: "エルドレッド", text: "はっはっは、約束はせん。――行ってこい、勇者達。" },
+      { who: "ローラン", text: "ありがとう、エルドレッド様。行こう、魔城へ！" }
+    ], "assets/bg-eckhart.webp", () => { G.done.ch5start = true; G.stage = 41; renderMap(); });
+  }
+  if (id === "demon") {
+    if (G.done.demon) { renderMap(); return; }
+    playDialogue([
+      { who: "グラード", text: "うわ……これが魔城か。空気からして重いね。" },
+      { who: "ヴァルフレード", text: "結界だな。……試してみるか。はあっ！" },
+      { who: "ヴァルフレード", text: "ぐっ……！ 槍が弾き返された。生半可な結界じゃないな。" },
+      { who: "クレメンテ", text: "大丈夫です。結界破りの術は、勇者の剣に施すもの。玉座の間で、デスグラシアを前にして使います。" },
+      { who: "ローラン", text: "分かった。結界はクレメンテに任せる。俺たちは魔王の前に立つだけだ。行こう！" }
+    ], "assets/bg-demoncastle.webp", () => {
+      G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+      G.done.demon = true; G.stage = 42; renderMap();
+    });
+  }
+  if (id === "throne") {
+    if (G.done.throne) { renderMap(); return; }
+    playDialogue([
+      { npc: "魔", npcName: "デスグラシア", text: "ほう……よくぞここまで来た、勇者ローラン。だが、わしの結界は破れまい。" },
+      { who: "ローラン", text: "デスグラシア！ 今日こそ、世界に平和を取り戻す！" },
+      { who: "クレメンテ", text: "皆さん、作戦通りです。私が結界破りを詠唱します。その間、アンデットを蹴散らして時間を稼いでください！" },
+      { who: "ヴァルフレード", text: "任せろ。クレメンテには指一本触れさせない。" },
+      { npc: "魔", npcName: "デスグラシア", text: "こざかしい真似を……。アンデットども、やれ！" }
+    ], "assets/bg-throne.webp", () => {
+      startBattle("決戦その一 ― アンデットの群れ", [
+        { name: "アンデット", face: "💀", hp: 110, atk: 17, def: 3, gold: 30 },
+        { name: "アンデット", face: "💀", hp: 110, atk: 17, def: 3, gold: 30 },
+        { name: "アンデット", face: "💀", hp: 110, atk: 17, def: 3, gold: 30 },
+        { name: "アンデット", face: "💀", hp: 110, atk: 17, def: 3, gold: 30 }
+      ], () => {
+        playDialogue([
+          { who: "クレメンテ", text: "詠唱、完了しました！ ローランさん、結界を破る魔法を勇者の剣に施します。剣を空高く上げて下さい！" },
+          { who: "ローラン", text: "ああ！ ――勇者の剣よ、光を纏え！" },
+          { npc: "魔", npcName: "デスグラシア", text: "ちっ……わしに分からないように魔力を消した結界とは、こざかしい真似を……" },
+          { who: "クレメンテ", text: "ローランさん、今です！ 結界破りで、魔王の結界を打ち破ってください！" }
+        ], "assets/bg-throne.webp", () => {
+          startBattle("決戦その二 ― 魔王デスグラシア", [
+            { name: "デスグラシア", face: "👿", img: "assets/deathgracia.webp", hp: 950, atk: 24, def: 8, gold: 0, boss: true, statusImmune: true, barrier: true, allChance: 0.3 }
+          ], () => {
+            playDialogue([
+              { who: "ローラン", text: "はあああっ！ ――悪を滅する光よ！" },
+              { npc: "魔", npcName: "デスグラシア", text: "ぐ……わしが……敗れるなど……！" },
+              { who: "ローラン", text: "魔王デスグラシアをようやく倒したんだな。これで世界から大いなる脅威が消えた……良かった。" },
+              { who: "グラード", text: "やった……！ 本当に終わったんだね。" },
+              { who: "ヴァルフレード", text: "ああ。帰ろう。王都で、王様に報告だ。" },
+              { who: "クレメンテ", text: "はい。青い月が、今日は一段と綺麗ですね。" }
+            ], "assets/bg-throne.webp", () => {
+              playDialogue([
+                { npc: "王", npcName: "王様", text: "よくぞ魔王を倒してくれた、勇者ローラン。そして仲間たちよ。世界は救われた。" },
+                { who: "ローラン", text: "王様、使命を果たしました。……でも、これは俺一人の力じゃありません。" },
+                { who: "ヴァルフレード", text: "まあな。誰一人欠けても、ここには立てなかった。" },
+                { who: "グラード", text: "旅の途中で出会った皆にも、報告しに行かないとね。" },
+                { who: "クレメンテ", text: "はい。ミューチェ、アンブラ、ポルトーネ、エックハルト……。皆さんに、平和が戻ったと伝えましょう。" },
+                { npc: "王", npcName: "王様", text: "うむ。そなたたちの物語は、これからも語り継がれるだろう。" }
+              ], null, () => { G.done.throne = true; G.stage = 43; showEnding(5); });
+            });
+          }, null, { bg: "assets/bg-throne.webp", barrier: true });
+        });
+      }, null, { bg: "assets/bg-throne.webp", exclude: 3 });
+    });
+  }
+}
+function startChapter5() {
+  G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+  G.chapter = 5; G.stage = 40; G.location = "ch5start";
+  renderMap();
+}
+
+function showEnding(ch) {
+  const t = document.getElementById("ending-title"), x = document.getElementById("ending-text"), n = document.getElementById("ending-next");
+  const b2 = document.getElementById("btn-chapter2");
+  const b3 = document.getElementById("btn-chapter3");
+  const b4 = document.getElementById("btn-chapter4");
+  const b5 = document.getElementById("btn-chapter5");
+  if (ch === 1) {
+    t.textContent = "第1章「勇者の旅立ち」 ― 完";
+    x.innerHTML = "街道は開けた。ミューチェの人々の笑顔が戻る。<br>だが、魔物の頭領が最期に放った邪気は、以前よりも濃かったという。";
+    n.innerHTML = "勇者パーティーの旅は、まだ始まったばかりだ。<br>― 第2章へ つづく ―";
+    b2.style.display = ""; b3.style.display = "none"; b4.style.display = "none"; b5.style.display = "none";
+  } else if (ch === 5) {
+    t.textContent = "第5章「魔城」 ― 完";
+    x.innerHTML = "魔王デスグラシアは倒れ、世界から大いなる脅威が消えた。<br>青い双月の下、勇者パーティーの物語は語り継がれていく。";
+    n.innerHTML = "BRAVE TALE ― 全5章 完<br>遊んでくれて、ありがとう。";
+    b2.style.display = "none"; b3.style.display = "none"; b4.style.display = "none"; b5.style.display = "none";
+  } else if (ch === 4) {
+    t.textContent = "第4章「最果ての地」 ― 完";
+    x.innerHTML = "雪山と火山の試練を越え、クレメンテは結界破りの術を受け継いだ。<br>鉱石を触媒に、勇者の剣が魔城の結界を破る日が来る。";
+    n.innerHTML = "いよいよ、魔城へ。<br>魔王デスグラシアとの決戦が待っている。<br>― 第5章へ つづく ―";
+    b2.style.display = "none"; b3.style.display = "none"; b4.style.display = "none"; b5.style.display = "";
+  } else if (ch === 3) {
+    t.textContent = "第3章「ポルトーネの森」 ― 完";
+    x.innerHTML = "森の主グリーディーは、一行の友達になった。<br>森の加護を受けて、一行は再び歩き出す。";
+    n.innerHTML = "次の目的地は、最果ての地エックハルト。<br>大賢者エルドレッドが待っている。<br>― 第4章へ つづく ―";
+    b2.style.display = "none"; b3.style.display = "none"; b4.style.display = ""; b5.style.display = "none";
+  } else {
+    t.textContent = "第2章「アンブラの塔」 ― 完";
+    x.innerHTML = "塔の主ディザイアは、笑って敗北を認めた。<br>魔城の結界の話を残して、彼女は塔の奥へ姿を消した。";
+    n.innerHTML = "次の目的地は、ポルトーネ。<br>― 第3章へ つづく ―";
+    b2.style.display = "none"; b3.style.display = ""; b4.style.display = "none"; b5.style.display = "none";
+  }
+  show("screen-ending");
+}
+function startChapter2() {
+  if (!G.grew) {
+    G.grew = true;
+    const grow = [
+      { hp: 16, mp: 4, atk: 3, skill: { name: "連撃斬り", mp: 5, power: 1.3, kind: "multi" } },
+      { hp: 15, mp: 3, atk: 4, skill: { name: "一文字突き", mp: 5, power: 2.8, kind: "attack" } },
+      { hp: 12, mp: 4, atk: 3, skill: { name: "狙撃", mp: 5, power: 1.6, kind: "crit" } },
+      { hp: 11, mp: 6, atk: 2, skill: { name: "全体治療", mp: 6, power: 16, kind: "healall" } }
+    ];
+    G.party.forEach((m, i) => { m.maxhp += grow[i].hp; m.maxmp += grow[i].mp; m.atk += grow[i].atk; m.skills.push(grow[i].skill); m.bound = 0; });
+  }
+  G.party.forEach(m => { m.hp = m.maxhp; m.mp = m.maxmp; });
+  G.chapter = 2; G.stage = 10; G.location = "ch2start";
+  renderMap();
+}
+
+/* ===== 戦闘 ===== */
+function startBattle(title, enemies, onWin, onReconcile, opts) {
+  opts = opts || {};
+  G.battle = { title, enemies: enemies.map(e => Object.assign({}, e, { maxhp: e.hp, sealed: 0 })), turn: 0, target: 0, onWin, onReconcile, round: 0, busy: false, env: opts.env || null, ore: opts.ore || null, exclude: (opts.exclude === undefined ? -1 : opts.exclude), barrier: !!opts.barrier };
+  document.querySelector(".battle-stage").style.backgroundImage = 'url("' + (opts.bg || "assets/dialogue-bg.webp") + '")';
+  document.getElementById("battle-title").textContent = title;
+  document.getElementById("battle-log").innerHTML = "";
+  log("sys", title + " ― 戦闘開始！ 敵をクリックすると狙う相手を変えられる。");
+  if (G.battle.exclude >= 0) log("sys", G.party[G.battle.exclude].name + " は詠唱に専念している。3人で守り切ろう！");
+  if (G.battle.barrier) log("sys", "デスグラシアは結界に守られている。ローランの「結界破り」で破ろう！");
+  G.party.forEach(m => m.defending = false);
+  renderBattle(); show("screen-battle");
+}
+function log(cls, text) {
+  const el = document.getElementById("battle-log");
+  const div = document.createElement("div"); div.className = cls; div.textContent = text;
+  el.appendChild(div); el.scrollTop = el.scrollHeight;
+}
+function aliveEnemies() { return G.battle.enemies.filter(e => e.hp > 0); }
+function renderBattle() {
+  const B = G.battle;
+  if (B.target >= B.enemies.length || B.enemies[B.target].hp <= 0) {
+    const idx = B.enemies.findIndex(e => e.hp > 0); B.target = idx < 0 ? 0 : idx;
+  }
+  document.getElementById("enemies").innerHTML = B.enemies.map((e, i) =>
+    '<div class="enemy' + (e.img ? " fig" : "") + (e.hp <= 0 ? " dead" : "") + (i === B.target && e.hp > 0 ? " selected" : "") + '" data-enemy="' + i + '">' +
+    '<div class="gauge"><div style="width:' + Math.max(0, e.hp / e.maxhp * 100) + '%"></div></div>' +
+    (e.img ? '<img class="eimg" src="' + e.img + '" alt="' + e.name + '">' : '<span class="emoji-face">' + e.face + '</span>') + '<span class="ename">' + e.name + (e.sealed > 0 ? "（魔力封じ）" : "") + '</span>' +
+    '<div class="bar-label">HP ' + Math.max(0, e.hp) + ' / ' + e.maxhp + '</div></div>'
+  ).join("");
+  document.querySelectorAll("[data-enemy]").forEach(el => el.addEventListener("click", () => {
+    const i = Number(el.dataset.enemy);
+    if (G.battle.enemies[i].hp > 0) { G.battle.target = i; renderBattle(); }
+  }));
+  document.getElementById("battle-party").innerHTML = partyHTML(B.turn);
+  renderCommands();
+}
+function renderCommands() {
+  const B = G.battle, box = document.getElementById("commands");
+  const actor = G.party[B.turn];
+  if (!actor || actor.hp <= 0 || B.turn === B.exclude) { advanceTurn(); return; }
+  if (actor.bound > 0) {
+    if (actor.bindProcessing) { box.innerHTML = '<div class="turn-who">' + actor.name + " は拘束で動けない……</div>"; return; }
+    actor.bindProcessing = true;
+    box.innerHTML = '<div class="turn-who">' + actor.name + " は拘束で動けない……</div>";
+    setTimeout(() => { actor.bound--; actor.bindProcessing = false; log("sys", actor.name + " は拘束から解けた。"); advanceTurn(); }, 950);
+    return;
+  }
+  let html = '<div class="turn-who">' + actor.name + " の行動（狙い: " + (B.enemies[B.target] ? B.enemies[B.target].name : "-") + '）</div><div class="cmd-grid">';
+  if (B.barrier && B.turn === 0) html += '<button class="cmd-btn special" data-cmd="breakbarrier">✨ 結界破り</button>';
+  html += '<button class="cmd-btn" data-cmd="attack">⚔ 攻撃</button>';
+  html += '<button class="cmd-btn" data-cmd="defend">🛡 防御</button>';
+  const allFull = G.party.every(m => m.hp <= 0 || m.hp >= m.maxhp);
+  html += '<button class="cmd-btn" data-cmd="potion" ' + (G.potions <= 0 || allFull ? "disabled" : "") + '>🌿 薬草（残り' + G.potions + '）</button>';
+  if (B.ore) html += '<button class="cmd-btn" data-cmd="mine" ' + (B.ore.got >= B.ore.need ? "disabled" : "") + '>⛏ 鉱石を掘る（' + B.ore.got + ' / ' + B.ore.need + '）</button>';
+  actor.skills.forEach((s, i) => {
+    html += '<button class="cmd-btn" data-cmd="skill" data-skill="' + i + '" ' + (actor.mp < s.mp ? "disabled" : "") + '>' + s.name + '<span class="mp-cost">MP' + s.mp + '</span></button>';
+  });
+  html += "</div>";
+  box.innerHTML = html;
+  box.querySelectorAll("[data-cmd]").forEach(b => b.addEventListener("click", () => doCommand(b.dataset.cmd, b.dataset.skill)));
+}
+function damage(target, raw, isMagic) {
+  const def = isMagic ? 0 : target.def;
+  return Math.max(1, Math.round(raw - def + (Math.random() * 6 - 3)));
+}
+function applyHit(t, dmg, kind) {
+  if (t.barrier && t.hp > 0) { log("sys", "結界に阻まれた！ ダメージが通らない……。"); return 0; }
+  if (!t.ogre || t.hp <= 0) return dmg;
+  if (kind === "magic" || kind === "thunder") {
+    if (t.mShield > 0) { log("sys", t.name + " には魔法が効かない！ 打撃で耐性を崩そう。"); return 0; }
+    let out = dmg;
+    if (kind === "thunder") { out = Math.round(dmg * 1.8); log("dmg", "弱点！ 雷が " + t.name + " を貫いた！"); }
+    else { out = Math.round(dmg * 0.4); }
+    t.mHits = (t.mHits || 0) + 1;
+    if (t.mHits >= 2) { t.mShield = 3; t.mHits = 0; log("sys", t.name + " の体が光った！ しばらく魔法が効かなくなった……（打撃を3回当てると崩れる）"); }
+    return out;
+  }
+  if (t.mShield > 0) { t.mShield--; if (t.mShield === 0) log("sys", t.name + " の魔法への耐性が崩れた！"); }
+  return dmg;
+}
+function doCommand(cmd, skillIdx) {
+  const B = G.battle; if (B.busy) return;
+  const actor = G.party[B.turn];
+  const target = B.enemies[B.target];
+  if (cmd === "breakbarrier") {
+    B.barrier = false;
+    B.enemies.forEach(e => { e.barrier = false; });
+    const d = 40; target.hp -= d;
+    log("dmg", actor.name + " の結界破り！ 勇者の剣の光が結界を打ち破った！ " + target.name + " に " + d + " のダメージ。");
+    log("sys", "結界が消えた！ 今こそ総攻撃だ！");
+  } else if (cmd === "attack") {
+    const d = applyHit(target, damage(target, actor.atk * 2.2, false), "phys");
+    target.hp -= d; log("dmg", actor.name + " の攻撃！ " + target.name + " に " + d + " のダメージ。");
+  } else if (cmd === "defend") {
+    actor.defending = true; log("sys", actor.name + " は身を守っている。");
+  } else if (cmd === "mine") {
+    if (!B.ore || B.ore.got >= B.ore.need) return;
+    B.ore.got++;
+    log("sys", actor.name + " は鉱石を掘り出した！（" + B.ore.got + " / " + B.ore.need + "）");
+  } else if (cmd === "potion") {
+    if (G.potions <= 0) return;
+    G.potions--;
+    const cands = G.party.filter((m, i) => m.hp > 0 && m.hp < m.maxhp && i !== B.exclude);
+    const recip = cands.length ? cands.reduce((a, b) => (a.hp / a.maxhp <= b.hp / b.maxhp ? a : b)) : actor;
+    const h = Math.min(30, recip.maxhp - recip.hp); recip.hp += h;
+    log("heal", actor.name + " は薬草を使った。" + recip.name + " のHPが " + h + " 回復。");
+  } else if (cmd === "skill") {
+    const s = actor.skills[Number(skillIdx)];
+    if (actor.mp < s.mp) return;
+    actor.mp -= s.mp;
+    if (s.kind === "heal") {
+      let tgt = G.party[0]; G.party.forEach(m => { if (m.hp / m.maxhp < tgt.hp / tgt.maxhp) tgt = m; });
+      const h = Math.min(s.power, tgt.maxhp - tgt.hp); tgt.hp += h;
+      log("heal", actor.name + " の " + s.name + "！ " + tgt.name + " のHPが " + h + " 回復。");
+    } else if (s.kind === "all") {
+      aliveEnemies().forEach(e => { const d = applyHit(e, damage(e, actor.atk * s.power, false), "phys"); e.hp -= d; log("dmg", actor.name + " の " + s.name + "！ " + e.name + " に " + d + " のダメージ。"); });
+    } else if (s.kind === "healall") {
+      G.party.forEach(m => { if (m.hp > 0) { const h = Math.min(s.power, m.maxhp - m.hp); m.hp += h; } });
+      log("heal", actor.name + " の " + s.name + "！ 仲間全員のHPが回復した。");
+    } else if (s.kind === "multi") {
+      for (let hit = 0; hit < 2 && target.hp > 0; hit++) {
+        const d = applyHit(target, damage(target, actor.atk * s.power, false), "phys"); target.hp -= d;
+        log("dmg", actor.name + " の " + s.name + "（" + (hit + 1) + "撃目）！ " + target.name + " に " + d + " のダメージ。");
+      }
+    } else if (s.kind === "crit") {
+      let d = applyHit(target, damage(target, actor.atk * s.power, false), "phys");
+      const isCrit = Math.random() < 0.5; if (isCrit) d *= 2;
+      target.hp -= d;
+      log("dmg", actor.name + " の " + s.name + "！" + (isCrit ? " 急所に当たった！ " : " ") + target.name + " に " + d + " のダメージ。");
+    } else if (s.kind === "seal") {
+      const d = applyHit(target, damage(target, actor.atk * s.power, false), "phys"); target.hp -= d;
+      if (target.statusImmune) log("dmg", actor.name + " の " + s.name + "！ " + target.name + " に " + d + " のダメージ。しかし魔力封じは効かない！");
+      else { target.sealed = 2; log("dmg", actor.name + " の " + s.name + "！ " + target.name + " に " + d + " のダメージ。魔力を封じた！"); }
+    } else if (s.kind === "thunder") {
+      const d = applyHit(target, damage(target, actor.atk * s.power, true), "thunder");
+      target.hp -= d; log("dmg", actor.name + " の " + s.name + "！ " + target.name + " に " + d + " のダメージ。");
+    } else if (s.kind === "paralyze") {
+      const d = applyHit(target, damage(target, actor.atk * s.power, false), "phys"); target.hp -= d;
+      if (target.hp > 0 && target.statusImmune) log("dmg", actor.name + " の " + s.name + "！ " + target.name + " に " + d + " のダメージ。しかし痺れ毒は効かない！");
+      else if (target.hp > 0) { target.paralyzed = 1; log("dmg", actor.name + " の " + s.name + "！ " + target.name + " に " + d + " のダメージ。痺れ毒で動きを止めた！"); }
+      else log("dmg", actor.name + " の " + s.name + "！ " + target.name + " に " + d + " のダメージ。");
+    } else {
+      const d = applyHit(target, damage(target, actor.atk * s.power, actor.role === "賢者"), actor.role === "賢者" ? "magic" : "phys");
+      target.hp -= d; log("dmg", actor.name + " の " + s.name + "！ " + target.name + " に " + d + " のダメージ。");
+    }
+  }
+  B.enemies.forEach(e => { if (e.hp <= 0 && !e.deadLogged) { e.deadLogged = true; log("sys", e.name + " を倒した！"); } });
+  const rec = B.enemies.find(e => e.reconcileAt && e.hp > 0 && e.hp <= e.maxhp * e.reconcileAt && (B.round || 0) >= 4);
+  if (rec && B.onReconcile) { reconcileBattle(); return; }
+  if (aliveEnemies().length === 0) {
+    if (B.ore && B.ore.got < B.ore.need) {
+      B.enemies.push({ name: "熔岩の魔物", face: "🌋", hp: 120, maxhp: 120, atk: 19, def: 4, gold: 40, sealed: 0 });
+      log("sys", "鉱石がまだ足りない！ 熔岩の中から、また魔物が現れた！");
+      renderBattle(); advanceTurn(); return;
+    }
+    winBattle(); return;
+  }
+  advanceTurn();
+}
+function advanceTurn() {
+  const B = G.battle;
+  B.turn++;
+  while (B.turn < G.party.length && (G.party[B.turn].hp <= 0 || B.turn === B.exclude)) B.turn++;
+  if (B.turn >= G.party.length) { enemyPhase(); return; }
+  renderBattle();
+}
+function enemyPhase() {
+  const B = G.battle; B.busy = true; B.round++; renderCommandsEmpty();
+  if (B.env && B.round % B.env.every === 0) {
+    log("sys", B.env.name + "が一行を襲う……！");
+    G.party.forEach(m => {
+      if (m.hp <= 0) return;
+      let d = Math.max(1, Math.round(m.maxhp * B.env.rate));
+      if (m.defending) d = Math.max(1, Math.floor(d / 2));
+      m.hp -= d;
+      log("dmg", m.name + " は" + B.env.name + "で " + d + " のダメージ。");
+      if (m.hp <= 0) { m.hp = 0; log("sys", m.name + " は倒れた……！"); }
+    });
+  }
+  aliveEnemies().forEach(e => {
+    if (e.regenForest && B.round % 3 === 0 && e.hp < e.maxhp) {
+      const h = Math.min(30, e.maxhp - e.hp); e.hp += h;
+      log("heal", e.name + " は森の力で回復した！ HPが " + h + " 回復。");
+    }
+  });
+  const foes = aliveEnemies();
+  foes.forEach(e => {
+    if (e.boss && !e.enraged && e.hp <= e.maxhp / 2) {
+      e.enraged = true; e.atk += 4;
+      log("sys", e.name + " が怒りで力を増した！ 攻撃が強くなった！");
+    }
+  });
+  foes.forEach(e => {
+    const alive = G.party.filter((m, i) => m.hp > 0 && i !== B.exclude); if (!alive.length) return;
+    if (e.paralyzed > 0) { e.paralyzed--; log("sys", e.name + " は痺れて動けない！"); return; }
+    if (e.bindChance && Math.random() < e.bindChance) {
+      const free = alive.filter(m => !m.bound);
+      if (free.length) {
+        const bt = free[Math.floor(Math.random() * free.length)];
+        bt.bound = 1;
+        log("dmg", e.name + " の拘束魔法！ " + bt.name + " は身動きが取れない！（次の行動を1回休む）");
+        return;
+      }
+    }
+    if (e.allChance && Math.random() < e.allChance) {
+      log("dmg", e.name + " の全体攻撃！ 邪気の波動が一行を襲う！");
+      alive.forEach(tgt => {
+        let raw = e.atk * 1.5; if (e.sealed > 0) raw *= 0.55;
+        let d = damage(tgt, raw, false); if (tgt.defending) d = Math.max(1, Math.floor(d / 2));
+        tgt.hp -= d; log("dmg", tgt.name + " に " + d + " のダメージ。");
+        if (tgt.hp <= 0) { tgt.hp = 0; log("sys", tgt.name + " は倒れた……！"); }
+      });
+      if (e.sealed > 0) e.sealed--;
+      return;
+    }
+    const tgt = alive[Math.floor(Math.random() * alive.length)];
+    let raw = e.atk * 2.0; if (e.sealed > 0) raw *= 0.55;
+    let d = damage(tgt, raw, false); if (tgt.defending) d = Math.max(1, Math.floor(d / 2));
+    tgt.hp -= d; log("dmg", e.name + " の攻撃！ " + tgt.name + " に " + d + " のダメージ。");
+    if (tgt.hp <= 0) { tgt.hp = 0; log("sys", tgt.name + " は倒れた……！"); }
+    if (e.sealed > 0) e.sealed--;
+  });
+  G.party.forEach(m => m.defending = false);
+  if (G.party.every(m => m.hp <= 0)) {
+    log("sys", "全滅してしまった……。ミューチェで立て直そう（HP回復してマップへ戻る）。");
+    setTimeout(() => { G.party.forEach(m => { m.hp = Math.ceil(m.maxhp / 2); m.mp = m.maxmp; }); G.battle = null; renderMap(); }, 1800);
+    return;
+  }
+  B.turn = 0; B.busy = false;
+  while (B.turn < G.party.length && (G.party[B.turn].hp <= 0 || B.turn === B.exclude)) B.turn++;
+  renderBattle();
+}
+function renderCommandsEmpty() { document.getElementById("commands").innerHTML = '<div class="turn-who">敵の行動……</div>'; renderBattlePartyOnly(); }
+function renderBattlePartyOnly() { document.getElementById("battle-party").innerHTML = partyHTML(G.battle ? G.battle.turn : -1); }
+function reconcileBattle() {
+  const B = G.battle;
+  log("sys", "グリーディーは戦いを止めた……！");
+  const cb = B.onReconcile; G.battle = null;
+  setTimeout(cb, 1200);
+}
+function winBattle() {
+  const B = G.battle;
+  const gold = B.enemies.reduce((sum, e) => sum + e.gold, 0);
+  G.gold += gold;
+  log("sys", "戦闘勝利！ " + gold + " G を手に入れた。");
+  const cb = B.onWin; G.battle = null;
+  setTimeout(cb, 1100);
+}
+
+/* ===== 開始 ===== */
+document.getElementById("btn-start").addEventListener("click", () => { G = freshGame(); visitNode("antoine"); });
+document.getElementById("btn-start-ch2").addEventListener("click", () => { G = freshGame(); startChapter2(); });
+document.getElementById("btn-start-ch3").addEventListener("click", () => { G = freshGame(); startChapter2(); startChapter3(); });
+document.getElementById("btn-start-ch4").addEventListener("click", () => { G = freshGame(); startChapter2(); startChapter3(); startChapter4(); });
+document.getElementById("btn-start-ch5").addEventListener("click", () => { G = freshGame(); startChapter2(); startChapter3(); startChapter4(); startChapter5(); });
+document.getElementById("btn-again").addEventListener("click", () => { G = freshGame(); show("screen-title"); });
+document.getElementById("btn-chapter2").addEventListener("click", () => { startChapter2(); });
+document.getElementById("btn-chapter3").addEventListener("click", () => { startChapter3(); });
+document.getElementById("btn-chapter4").addEventListener("click", () => { startChapter4(); });
+document.getElementById("btn-chapter5").addEventListener("click", () => { startChapter5(); });
+G = freshGame();
+</script>
+</body>
+</html>
