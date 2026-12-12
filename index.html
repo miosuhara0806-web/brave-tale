@@ -120,6 +120,7 @@
   .enemy .bar.hp > div { background: linear-gradient(90deg, #c94a5e, #f07d8f); }
   .commands { background: #141a2e; border: 1px solid #4a5578; border-radius: 8px; padding: 14px; margin-top: 12px; }
   .commands .turn-who { color: #ffe9a8; font-weight: bold; margin-bottom: 10px; }
+  .commands .battle-hint { color: #bcd3ff; font-size: .85rem; margin-bottom: 8px; }
   .cmd-grid { display: flex; flex-wrap: wrap; gap: 8px; }
   .cmd-btn { background: #232c4a; color: #f0e9d8; border: 1px solid #5a6a94; border-radius: 8px; padding: 10px 14px; font-size: .95rem; }
   .cmd-btn:hover:not(:disabled) { border-color: #c9a84c; background: #2c3a63; }
@@ -1015,7 +1016,9 @@ function renderCommands() {
     setTimeout(() => { actor.bound--; actor.bindProcessing = false; log("sys", actor.name + " は拘束から解けた。"); advanceTurn(); }, 950);
     return;
   }
-  let html = '<div class="turn-who">' + actor.name + " の行動（狙い: " + (B.enemies[B.target] ? B.enemies[B.target].name : "-") + '）</div><div class="cmd-grid">';
+  let html = '<div class="turn-who">' + actor.name + " の行動（狙い: " + (B.enemies[B.target] ? B.enemies[B.target].name : "-") + '）</div>';
+  if (B.title === "街道の戦い" && aliveEnemies().length > 1) html += '<div class="battle-hint">敵をクリックして攻撃対象を選べます</div>';
+  html += '<div class="cmd-grid">';
   if (B.barrier && B.turn === 0) html += '<button class="cmd-btn special" data-cmd="breakbarrier">✨ 結界破り</button>';
   html += '<button class="cmd-btn" data-cmd="attack">⚔ 攻撃</button>';
   html += '<button class="cmd-btn" data-cmd="defend">🛡 防御</button>';
