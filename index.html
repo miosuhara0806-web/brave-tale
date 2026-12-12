@@ -746,16 +746,20 @@ function visitChapter4(id) {
   }
   if (id === "eckhart") {
     if (G.stage >= 34 && !G.done.eckhart2) {
-      playVideo("assets/video-clemente.mp4", () => {
       playDialogue([
         { npc: "賢", npcName: "エルドレッド", text: "ほほう、雪山も火山も越えてきたか。鉱石も揃っておる。……愉快愉快、弟子の目利きも悪くない。" },
         { who: "クレメンテ", text: "師匠、約束です。魔城の結界を破る方法を教えてください。" },
         { npc: "賢", npcName: "エルドレッド", text: "結界破りの術は、勇者の剣に施すものじゃ。その鉱石は触媒になる。――クレメンテ、術の要を伝授しよう。よく聞け。" },
-        { who: "クレメンテ", text: "……はい、師匠！" },
+        { who: "クレメンテ", text: "……はい、師匠！" }
+      ], "assets/bg-eckhart.webp", () => {
+      playVideo("assets/video-clemente.mp4", () => {
+      playDialogue([
+        { who: "クレメンテ", text: "……分かりました、師匠。結界破りの術、確かに受け継ぎました。" },
         { who: "ヴァルフレード", text: "……あんた、最初から教える気だったんだろう。" },
         { npc: "賢", npcName: "エルドレッド", text: "はっはっは、試練は道中の魔物を減らすためでもあったんじゃよ。おかげで儂の隠居生活も平和になる。――さあ行け、勇者達。魔城が待っておる。" },
         { who: "ローラン", text: "ありがとう、エルドレッド様。必ず魔王を倒してきます！" }
       ], "assets/bg-eckhart.webp", () => { G.done.eckhart2 = true; G.stage = 35; showEnding(4); });
+      });
       });
       return;
     }
